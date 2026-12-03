@@ -1,7 +1,20 @@
 import hashlib
 import os
 from datetime import datetime, timezone
-from supabase import create_client
+from supabase import create_client, Client
+
+
+def get_supabase_client() -> Client:
+    url = os.environ.get("SUPABASE_URL")
+    key = (
+        os.environ.get("SUPABASE_SERVICE_ROLE_KEY")
+        or os.environ.get("SUPABASE_KEY")
+    )
+    if not url or not key:
+        raise RuntimeError(
+            "Missing SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY / SUPABASE_KEY in environment."
+        )
+    return create_client(url, key)
 
 
 def record_ec8a_mirror(
@@ -13,10 +26,7 @@ def record_ec8a_mirror(
     raw_payload: bytes,
     irev_uploaded_at: str | None = None,
 ) -> None:
-    client = create_client(
-        os.environ["https://ztpskxpfqpeipesrssrd.supabase.co"],
-        os.environ["eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inp0cHNreHBmcXBlaXBlc3Jzc3JkIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc5NjI1ODc4MywiZXhwIjoyMTExODM0NzgzfQ.MsS4yzEOiu6Y-IHxLsBBt-6P5q-uAFKbdaSAb1JNibk"],
-    )
+    client = get_supabase_client()
 
     now_utc = datetime.now(timezone.utc).isoformat()
     digest = hashlib.sha256(raw_payload).hexdigest()

@@ -11,14 +11,19 @@ BATCH_SIZE = 100
 
 
 def get_supabase_client() -> Client:
-    url = os.environ.get("https://ztpskxpfqpeipesrssrd.supabase.co")
+    url = (
+        os.environ.get("SUPABASE_URL")
+        or os.environ.get("NEXT_PUBLIC_SUPABASE_URL")
+    )
     key = (
-        os.environ.get("eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inp0cHNreHBmcXBlaXBlc3Jzc3JkIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc5NjI1ODc4MywiZXhwIjoyMTExODM0NzgzfQ.MsS4yzEOiu6Y-IHxLsBBt-6P5q-uAFKbdaSAb1JNibk")
+        os.environ.get("SUPABASE_SERVICE_ROLE_KEY")
         or os.environ.get("SUPABASE_KEY")
+        or os.environ.get("SUPABASE_ANON_KEY")
     )
     if not url or not key:
+        found = sorted(k for k in os.environ if "SUPABASE" in k.upper())
         raise RuntimeError(
-            "Missing SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY / SUPABASE_KEY."
+            f"Missing Supabase credentials. Found SUPABASE env vars: {found}"
         )
     return create_client(url, key)
 
@@ -30,7 +35,9 @@ def load_artifact_bytes(entry: dict) -> bytes:
         resp = requests.get(entry["source_url"], timeout=20)
         resp.raise_for_status()
         return resp.content
-    raise ValueError(f"Entry {entry.get('pu_code')} missing 'file_path' or 'source_url'")
+    raise ValueError(
+        f"Entry {entry.get('pu_code')} missing 'file_path' or 'source_url'"
+    )
 
 
 def run_batch_ingestion(manifest_file: Path = MANIFEST_PATH) -> None:

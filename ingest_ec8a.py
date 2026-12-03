@@ -34,3 +34,15 @@ def record_ec8a_mirror(
 
     client.table("irev_mirror_ledger").insert(row).execute()
     print(f"Indexed {pu_code} ({election_type}) -> {digest[:16]}...")
+
+
+if __name__ == "__main__":
+    sample_bytes = b"OGIX_TEST_FORM_EC8A_VERIFICATION_PAYLOAD"
+    record_ec8a_mirror(
+        pu_code="24/01/05/002",
+        state_name="Lagos",
+        lga_name="Agege",
+        ward_name="Ward 05",
+        election_type="Presidential",
+        raw_payload=sample_bytes,
+    )

@@ -1,0 +1,18 @@
+[
+  {
+    "pu_code": "24/01/05/001",
+    "state_name": "Lagos",
+    "lga_name": "Agege",
+    "ward_name": "Ward 05",
+    "election_type": "Presidential",
+    "source_url": "https://www.inecnigeria.org/favicon.ico"
+  },
+  {
+    "pu_code": "24/01/05/002",
+    "state_name": "Lagos",
+    "lga_name": "Agege",
+    "ward_name": "Ward 05",
+    "election_type": "Presidential",
+    "source_url": "https://www.inecnigeria.org/robots.txt"
+  }
+]
